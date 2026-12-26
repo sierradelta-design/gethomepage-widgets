@@ -1,10 +1,8 @@
-image placeholder
+<p align="center"><img width="1464" height="260" alt="Screenshot_26-12-2026_63134_dashboard daguanno com" src="https://github.com/user-attachments/assets/67e4c19a-177d-434c-8b7c-16834c5b85f4" /></p>
+The purpose of this script was to replicate a DAISY-Anzeiger on my Homepage dashboard. This script queries the VBB departure API for configured Berlin stops, classifies each service by subway or bus line, groups north‑bound and south‑bound departures, formats arrival times with emoji‑based clocks, and writes the result to a JSON file that can be served to a custom widget. The script persists the latest departures in `pubtrans.json` under the webroot.<br><br>
 
-The purpose of this script was to replicate a DAISY-Anzeiger on my Homepage dashboard. This script queries the VBB departure API for configured Berlin stops, classifies each service by subway or bus line, groups north‑bound and south‑bound departures, formats arrival times with emoji‑based clocks, and writes the result to a JSON file that can be served to a custom widget. The script persists the latest departures in `pubtrans.json` under the webroot.
-
-The VBB data is publicly available through VBB at [https://unternehmen.vbb.de/digitale-services/api](https://unternehmen.vbb.de/digitale-services/api) and documentation for the REST API can be found here: [https://v6.vbb.transport.rest](https://v6.vbb.transport.rest/)
-
-image placeholder
+<p align="center"><img width="1920" height="1280" alt="16017613-b09d-407f-9b9e-5b19fce7365c" src="https://github.com/user-attachments/assets/5e26126e-4219-4dc0-9a8a-2c78e77d2a13" /></p>
+The VBB data is publicly available through VBB at https://unternehmen.vbb.de/digitale-services/api and documentation for the REST API can be found here: https://v6.vbb.transport.rest
 
 ## Key design points
 
@@ -16,17 +14,18 @@ image placeholder
 - **Output is written to a JSON file** via `file_put_contents()`, with a simple `echo` confirmation.
 
 ## Requirements
+
 | Component | Requirement |
 |-----------|-------------|
 | PHP | >= 8.3 (for `DateTime`, `json_encode`, `array_slice`) |
 | HTTP access | Outbound `file_get_contents()` must be allowed; remote VBB API must be reachable |
 | Filesystem | Write permission to `$outputFile` path (default `/path/to/your/public_html/pubtrans/pubtrans.json`) |
-| API key / auth | None required for V6 VBB endpoint; stop IDs must be obtained from <https://v6.vbb.transport.rest> |
+| API key / auth | None required for V6 VBB endpoint; stop IDs must be obtained from https://v6.vbb.transport.rest |
 
 ## Setup
 
 1. **Install PHP** and ensure `allow_url_fopen` is enabled.
-2. **Obtain stop IDs** for your desired stations from <https://v6.vbb.transport.rest/getting-started.html> and edit the `$stops` array in the script.  
+2. **Obtain stop IDs** for your desired stations from https://v6.vbb.transport.rest/getting-started.html and edit the `$stops` array in the script.  
 3. **Set travel‑mode flags** (`$subway`, `$bus`, `$tram`) to `true`/`false` as needed.  
 4. **Configure `$outputFile`** to a writable location inside your webroot (e.g., `pubtrans/pubtrans.json`).  
 5. **Adjust `$duration`** (minutes ahead to fetch departures) and `$busDirectionMap` keywords to match local station layouts.  
