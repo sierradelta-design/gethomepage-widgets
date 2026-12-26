@@ -32,7 +32,7 @@ The VBB data is publicly available through VBB at https://unternehmen.vbb.de/dig
 6. **Run the script** manually or via a cron job: `php /path/to/pubtrans.php`.  
 7. **Verify** that `pubtrans.json` is created and contains structured departure data.
 
-> Fill in the actual output path and stop IDs suitable for your environment; these values are environment‑specific..
+Fill in the actual output path and stop IDs suitable for your environment; these values are environment‑specific..
 
 ## Configuration reference
 
