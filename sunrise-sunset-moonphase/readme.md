@@ -19,22 +19,22 @@ This PHP script pulls the current moon phase, sunset, and sunrise from the Weath
 
 Fill in the actual API key, location `[state, country]`, and output path for your deployment.
 
-### Setup
+## Setup
 
-### State store
+### 1. State store
 The script uses a **file‑based state store**: 
 - **File:** `moonphase.json` placed in the web root. 
 - **Columns (keys):** `moon_phase` (string), `sunset` (string), `sunrise` (string), `link` (URL). 
 - **Seed row:** Created on first successful run; subsequent runs overwrite the same file.
 
-### Credentials
+### 2. Credentials
 | Credential | Type | Used by |
 |---|---|---|
 | WeatherAPI key | API key (secret) | the script’s `$apiKey` variable |
 
 Replace `[insert your weatherapi.com key here]` with your actual key.
 
-### Remote/external targets
+### 3. Remote/external targets
 | Target | Command | Expected success signal |
 |---|---|---|
 | WeatherAPI astronomy endpoint | `file_get_contents($url)` | `$response !== FALSE` **and** `isset($data['astronomy']['astro'])`r|
