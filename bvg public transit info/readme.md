@@ -1,59 +1,59 @@
-<p align="center">image placeholder</p>
-<p align="center">image placeholder</p>
-The purpose of this script was to replicate a DAISY-Anzeiger on my Homepage dashboard. The data is publicly available through VBB at https://unternehmen.vbb.de/digitale-services/api and documentation for the REST API can be found here: https://v6.vbb.transport.rest  
+image placeholder
 
-I have this set up on a LAMP stack with a cron job to run `pubtrans.php` once every eight minutes, then output to a JSON file for use with `gethomepage`.  
+The purpose of this script was to replicate a DAISY-Anzeiger on my Homepage dashboard. This script queries the VBB departure API for configured Berlin stops, classifies each service by subway or bus line, groups north‑bound and south‑bound departures, formats arrival times with emoji‑based clocks, and writes the result to a JSON file that can be served to a custom widget. The script persists the latest departures in `pubtrans.json` under the webroot.
 
-***  
+The VBB data is publicly available through VBB at [https://unternehmen.vbb.de/digitale-services/api](https://unternehmen.vbb.de/digitale-services/api) and documentation for the REST API can be found here: [https://v6.vbb.transport.rest](https://v6.vbb.transport.rest/)
 
-1. **Upload Files**  
-  On your webhost, put `pubtrans.php` in a directory that is publicly accessible, e.g.: ~/public_html/pubtrans
+image placeholder
 
-3. **Create a Cron Job**  
-  Create a cron job that runs the php script once every eight minutes:  
-  `*/8 * * * * /usr/bin/php /home/user/public_html/pubtrans/pubtrans.php`
+## Key design points
 
-     \- This will create a file called `pubtrans.json` with content like:  
-     ```
-     {
-       "Jakob Kaiser Platz North": {
-         "ubahn": [
-           "U7→Rathaus Spandau 🕡06:25",
-           "U7→Rathaus Spandau ⚠️06:21",
-           "U7→Rathaus Spandau 🕡06:30",
-           "U7→Rathaus Spandau 🕡06:35",
-           "U7→Rathaus Spandau ⚠️06:41",
-           "U7→Rathaus Spandau 🕡06:45"
-         ],
-         "bus": [
-           "X21→Märkisches Viertel, Quickborner Str. 🕕06:17",
-           "M21→Rosenthal Nord 🕕06:18",
-           "123→S+U Hauptbahnhof ⚠️06:24",
-           "M21→Rosenthal Nord 🕡06:28",
-           "X21→Märkisches Viertel, Quickborner Str. 🕡06:37",
-           "M21→Rosenthal Nord 🕡06:38"
-         ]
-       },
-       "Jakob Kaiser Platz South": {
-         "ubahn": [
-           "U7→Rudow ⚠️06:20",
-           "U7→Rudow 🕡06:23",
-           "U7→Rudow 🕡06:28",
-           "U7→Rudow 🕡06:33",
-           "U7→Rudow 🕡06:38",
-           "U7→Rudow 🕡06:43"
-         ],
-         "bus": [
-           "109→S+U Zoologischer Garten ⚠️06:16",
-           "M21→S+U Jungfernheide ⚠️06:17",
-           "123→Saatwinkler Damm\/Mäckeritzwiesen ⚠️06:17",
-           "X21→S+U Jungfernheide 🕡06:21",
-           "M21→S+U Jungfernheide ⚠️06:30",
-           "123→Saatwinkler Damm\/Mäckeritzwiesen ⚠️06:33"
-         ]
-       }
-     }
-     ```
+- **Stop configuration array** (`$stops`) defines which Berlin stops to monitor; each stop ID is fetched from the VBB API.  
+- **Direction buckets** (`$busDirectionMap`) map bus destination keywords to north/south buckets, enabling directional filtering.  
+- **`classifyDirection()`** function matches a direction string against keyword lists to assign a bucket.  
+- **`formatTimeWithClock()`** converts ISO‑8601 arrival times into a 12‑hour clock with emoji indicators, including a warning emoji for delayed services.  
+- **Subway logic** only keeps the first six U‑line entries per direction, ignoring bus data for U‑products.
+- **Output is written to a JSON file** via `file_put_contents()`, with a simple `echo` confirmation.
 
-3. **Update `services.yaml`**  
-  Copy the sample snippets from `services.yaml` and `custom.css` and add it to your actual `services.yaml` and `custom.css` configuration files. 
+## Requirements
+| Component | Requirement |
+|-----------|-------------|
+| PHP | >= 8.3 (for `DateTime`, `json_encode`, `array_slice`) |
+| HTTP access | Outbound `file_get_contents()` must be allowed; remote VBB API must be reachable |
+| Filesystem | Write permission to `$outputFile` path (default `/path/to/your/public_html/pubtrans/pubtrans.json`) |
+| API key / auth | None required for V6 VBB endpoint; stop IDs must be obtained from <https://v6.vbb.transport.rest> |
+
+## Setup
+
+1. **Install PHP** and ensure `allow_url_fopen` is enabled.
+2. **Obtain stop IDs** for your desired stations from <https://v6.vbb.transport.rest/getting-started.html> and edit the `$stops` array in the script.  
+3. **Set travel‑mode flags** (`$subway`, `$bus`, `$tram`) to `true`/`false` as needed.  
+4. **Configure `$outputFile`** to a writable location inside your webroot (e.g., `pubtrans/pubtrans.json`).  
+5. **Adjust `$duration`** (minutes ahead to fetch departures) and `$busDirectionMap` keywords to match local station layouts.  
+6. **Run the script** manually or via a cron job: `php /path/to/pubtrans.php`.  
+7. **Verify** that `pubtrans.json` is created and contains structured departure data.
+
+> Fill in the actual output path and stop IDs suitable for your environment; these values are environment‑specific..
+
+## Configuration reference
+
+| Setting | Current value | Notes |
+|---|---|---|
+| `$stops` | `["Jakob Kaiser Platz" => "900018101"]` | Add or edit stop names and VBB stop IDs. |
+| `$duration` | `30` | Minutes ahead to query departures; increase for broader view. |
+| `$subway` | `"true"` | Set to `"false"` to exclude U‑line results. |
+| `$bus` | `"true"` | Set to `"false"` to omit bus departures. |
+| `$tram` | `"false"` | Set to `"true"` to include tram data (currently not classified). |
+| `$outputFile` | `/path/to/your/public_html/pubtrans/pubtrans.json` | Path where JSON output is written; must be web‑accessible. |
+| `$busDirectionMap` | See source `[1#3]` | Map north/south direction keywords; extend for additional stations. |
+
+## Import & activation
+
+1. **Clone or copy** `pubtrans.php` to your web server.  
+2. **Edit the configuration section** (`$stops`, `$duration`, `$subway`/`$bus`/`$tram`, `$outputFile`).  
+3. **Run once** manually: `php pubtrans.php`.  
+4. **Check `pubtrans.json`** for correct structure and populated departures.  
+5. **Set up a cron job** (e.g., every 5 minutes) to keep the data fresh:  */8 * * * * php /var/www/html/pubtrans/pubtrans.php >/dev/null 2>&1
+6. **Update `services.yaml` and `custom.css`** with sample snippets from `services.yaml` and `custom.css` configuration files.
+
+(Note: if `custom.css` does not exist in your `./homepage/config` directory, create it; reference https://gethomepage.dev/configs/custom-css-js/)
